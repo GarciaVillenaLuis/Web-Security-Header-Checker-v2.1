@@ -22,7 +22,3 @@ __pycache__/
 # Archivos del Sistema Operativo
 .DS_Store
 Thumbs.db
-
-# Otros (añadir según sea necesario)
-# *.log
-# *.sqlite

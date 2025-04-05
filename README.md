@@ -1,48 +1,84 @@
-# Web Security Header Checker v2.0
+# Web Security Header Checker v2.1
 
-Una herramienta de línea de comandos en Python avanzada para analizar la implementación de cabeceras de seguridad HTTP en una URL, proporcionando un informe detallado con niveles de severidad, análisis de valores y salida enriquecida.
+[![Python Version](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<!-- Añade más badges si es relevante (ej. build status, coverage) -->
 
-## Descripción
+Una herramienta avanzada de línea de comandos en Python para realizar un análisis exhaustivo de las cabeceras de seguridad HTTP y los atributos de las cookies (`Set-Cookie`) de una URL dada. Proporciona un informe detallado con niveles de severidad, recomendaciones y opciones de salida flexibles.
 
-Esta versión mejorada realiza una petición HTTP GET a la URL especificada, extrae las cabeceras de respuesta y realiza un análisis exhaustivo de las cabeceras de seguridad clave.
+## Descripción General
 
-**Características Principales (v2.0):**
+Esta herramienta va más allá de la simple comprobación de presencia/ausencia de cabeceras. Realiza una petición HTTP GET, extrae cabeceras y cookies de la respuesta, y las analiza en busca de configuraciones de seguridad comunes y potenciales debilidades. Utiliza la librería `rich` para una presentación clara y coloreada en la consola, y ofrece una salida JSON para integración programática.
 
-*   **Análisis Profundo:** Comprueba la presencia y valida valores/directivas comunes para cabeceras como HSTS, CSP, X-Frame-Options, Referrer-Policy, etc.
-*   **Nuevas Cabeceras:** Incluye comprobaciones para `Clear-Site-Data`, `Cross-Origin-Embedder-Policy` (COEP), `Cross-Origin-Opener-Policy` (COOP), y `Cross-Origin-Resource-Policy` (CORP).
-*   **Análisis Básico de CSP:** Detecta directivas peligrosas como `'unsafe-inline'` y `'unsafe-eval'`, y la ausencia de directivas importantes como `script-src` u `object-src`.
-*   **Niveles de Severidad:** Clasifica los hallazgos (cabeceras ausentes o mal configuradas) como CRITICAL, HIGH, MEDIUM, LOW, INFO, o GOOD.
-*   **Salida Enriquecida:** Utiliza la librería `rich` para presentar los resultados en una tabla clara, coloreada y fácil de leer en la consola.
-*   **Salida JSON:** Opción (`--json`) para obtener los resultados en formato JSON, ideal para scripting o integración con otras herramientas.
-*   **Modo Verboso:** Opción (`-v`, `--verbose`) para mostrar todas las cabeceras de respuesta recibidas.
-*   **Enlaces a Documentación:** Proporciona enlaces directos a la documentación de MDN para cada cabecera analizada.
+## ✨ Características Clave (v2.1)
 
-## Instalación
+*   **Análisis Detallado de Cabeceras:**
+    *   **`Strict-Transport-Security` (HSTS):** Verifica `max-age` (recomendando >6 meses/1 año), `includeSubDomains` y `preload` (incluyendo sus requisitos).
+    *   **`Content-Security-Policy` (CSP):** Detecta directivas peligrosas (`'unsafe-inline'`, `'unsafe-eval'`), ausencia de directivas clave (`default-src`, `script-src`, `object-src`, `base-uri`) y configuración de `frame-ancestors`.
+    *   **`X-Frame-Options` (XFO):** Valida `DENY`, `SAMEORIGIN` y advierte sobre `ALLOW-FROM` obsoleto. Compara con `frame-ancestors` de CSP.
+    *   **`X-Content-Type-Options`:** Verifica que el valor sea `nosniff`.
+    *   **`Referrer-Policy`:** Clasifica las políticas según su nivel de seguridad/privacidad.
+    *   **`Permissions-Policy` (y `Feature-Policy` obsoleto):** Comprueba si está presente y si restringe características sensibles comunes.
+    *   **`Cross-Origin-*` Policies (COEP, COOP, CORP):** Valida los valores comunes para habilitar el aislamiento cross-origin.
+    *   **`Clear-Site-Data`:** Verifica presencia y validez básica.
+    *   **`X-XSS-Protection`:** Analiza la configuración y advierte sobre su obsolescencia.
+*   **🍪 Análisis Exhaustivo de Cookies (`Set-Cookie`):**
+    *   Parsea múltiples cabeceras `Set-Cookie`.
+    *   Para cada cookie, analiza los atributos:
+        *   **`HttpOnly`:** Ausencia es marcada como ALTA severidad.
+        *   **`Secure`:** Ausencia en HTTPS es marcada como ALTA severidad.
+        *   **`SameSite`:** Recomienda `Lax` o `Strict`. Valida `None` (requiere `Secure`). Advierte si no está especificado.
+        *   **`Path`:** Advierte si es demasiado amplio (`/`).
+        *   **`Domain`:** Advierte si está especificado (puede ser amplio).
+        *   **`Max-Age`/`Expires`:** Distingue entre cookies de sesión y persistentes.
+*   **ℹ️ Detección de Cabeceras Informativas:**
+    *   **`Server`:** Advierte si revela versiones detalladas. Recomienda minimizarla.
+    *   **`X-Powered-By`:** Advierte si está presente. Recomienda eliminarla.
+*   **🌡️ Análisis Básico de Caché:**
+    *   Revisa `Cache-Control` y `Pragma` en busca de directivas (`public`, ausencia de `no-store`/`no-cache`) que podrían ser inapropiadas para contenido sensible.
+*   **📊 Niveles de Severidad y Recomendaciones:**
+    *   Clasifica cada hallazgo (CRITICAL, HIGH, MEDIUM, LOW, INFO, GOOD).
+    *   Proporciona **recomendaciones** concretas para solucionar o mejorar la configuración encontrada.
+*   **💅 Salida Enriquecida con `rich`:**
+    *   Informes claros y formateados usando tablas y paneles coloreados.
+    *   Uso de Markdown para resaltar hallazgos y recomendaciones.
+    *   Enlaces clickables a la documentación de MDN.
+*   **💾 Salida JSON (`--json`):**
+    *   Estructura JSON completa y organizada con todos los resultados del análisis (cabeceras, cookies, observaciones) para facilitar el procesamiento por otras herramientas.
+*   **🗣️ Modo Verboso (`-v`):**
+    *   Opción para mostrar *todas* las cabeceras HTTP recibidas en la respuesta.
+*   ** robusta:** Manejo mejorado de errores de conexión, SSL, timeout y parseo.
+*   **Fallback:** Funciona con salida de texto básica si `rich` no está instalado.
 
-Se requiere Python 3. Se recomienda encarecidamente utilizar un entorno virtual.
+## 🔧 Instalación
+
+Se requiere **Python 3.8+**. Se recomienda encarecidamente utilizar un entorno virtual.
 
 1.  **Clona el repositorio:**
     ```bash
     git clone <URL_DEL_REPOSITORIO_GITHUB>
-    cd web-security-header-checker-v2.0 # O el nombre de tu carpeta
+    cd <nombre-del-directorio>
     ```
 
 2.  **Crea y activa un entorno virtual:**
     ```bash
     python -m venv venv
-    # Windows: .\venv\Scripts\activate
-    # macOS/Linux: source venv/bin/activate
+    # En Windows:
+    .\venv\Scripts\activate
+    # En macOS/Linux:
+    source venv/bin/activate
     ```
+    *(Verás `(venv)` al inicio del prompt)*
 
 3.  **Instala las dependencias:**
     ```bash
     pip install -r requirements.txt
     ```
-    *(Instalará `requests`, `colorama`, y `rich`)*
+    *(Esto instalará `requests`, `colorama` y `rich`)*
 
-## Uso
+## 🚀 Uso
 
-Ejecuta el script desde tu terminal (con el entorno virtual activado):
+Ejecuta el script desde tu terminal (con el entorno virtual activado), pasando la URL como argumento principal.
 
 ```bash
 python header_checker.py <URL_COMPLETA> [OPCIONES]
