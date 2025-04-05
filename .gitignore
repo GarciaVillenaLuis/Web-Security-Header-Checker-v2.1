@@ -1,0 +1,28 @@
+# Entornos Virtuales
+venv/
+.venv/
+env/
+.env/
+ENV/
+*/activate
+*/activate.bat
+*/activate.ps1
+
+# Caché de Python y archivos compilados
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archivos de configuración de IDEs/Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos del Sistema Operativo
+.DS_Store
+Thumbs.db
+
+# Otros (añadir según sea necesario)
+# *.log
+# *.sqlite
