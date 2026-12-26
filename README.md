@@ -82,3 +82,14 @@ Ejecuta el script desde tu terminal (con el entorno virtual activado), pasando l
 
 ```bash
 python header_checker.py <URL_COMPLETA> [OPCIONES]
+
+## Limitaciones
+
+- Herramienta CLI local: comprueba la URL que le des. No la uses contra
+  sistemas que no tengas permiso de analizar; no incluye protección SSRF
+  porque el operador elige el destino, así que no la expongas como servicio.
+- Sigue redirecciones sin analizar cada salto de la cadena por separado.
+- Analiza cabeceras y cookies de la respuesta; no sustituye a un escáner de
+  vulnerabilidades ni a una revisión de configuración completa.
+
+Licencia: Apache 2.0 (ver `LICENSE`).
