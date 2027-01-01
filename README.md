@@ -4,15 +4,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <!-- Añade más badges si es relevante (ej. build status, coverage) -->
 
-Una herramienta avanzada de línea de comandos en Python para realizar un análisis exhaustivo de las cabeceras de seguridad HTTP y los atributos de las cookies (`Set-Cookie`) de una URL dada. Proporciona un informe detallado con niveles de severidad, recomendaciones y opciones de salida flexibles.
+Una herramienta de línea de comandos en Python para analizar las cabeceras de seguridad HTTP y los atributos de las cookies (`Set-Cookie`) de una URL dada. Proporciona un informe con niveles de severidad, recomendaciones y opciones de salida flexibles.
 
 ## Descripción General
 
-Esta herramienta va más allá de la simple comprobación de presencia/ausencia de cabeceras. Realiza una petición HTTP GET, extrae cabeceras y cookies de la respuesta, y las analiza en busca de configuraciones de seguridad comunes y potenciales debilidades. Utiliza la librería `rich` para una presentación clara y coloreada en la consola, y ofrece una salida JSON para integración programática.
+Esta herramienta comprueba la presencia y los valores de las cabeceras. Realiza una petición HTTP GET, extrae cabeceras y cookies de la respuesta, y las analiza en busca de configuraciones de seguridad comunes y potenciales debilidades. Utiliza la librería `rich` para una presentación clara y coloreada en la consola, y ofrece una salida JSON para integración programática.
 
 ## ✨ Características Clave (v2.1)
 
-*   **Análisis Detallado de Cabeceras:**
+*   **Análisis de Cabeceras:**
     *   **`Strict-Transport-Security` (HSTS):** Verifica `max-age` (recomendando >6 meses/1 año), `includeSubDomains` y `preload` (incluyendo sus requisitos).
     *   **`Content-Security-Policy` (CSP):** Detecta directivas peligrosas (`'unsafe-inline'`, `'unsafe-eval'`), ausencia de directivas clave (`default-src`, `script-src`, `object-src`, `base-uri`) y configuración de `frame-ancestors`.
     *   **`X-Frame-Options` (XFO):** Valida `DENY`, `SAMEORIGIN` y advierte sobre `ALLOW-FROM` obsoleto. Compara con `frame-ancestors` de CSP.
@@ -22,7 +22,7 @@ Esta herramienta va más allá de la simple comprobación de presencia/ausencia 
     *   **`Cross-Origin-*` Policies (COEP, COOP, CORP):** Valida los valores comunes para habilitar el aislamiento cross-origin.
     *   **`Clear-Site-Data`:** Verifica presencia y validez básica.
     *   **`X-XSS-Protection`:** Analiza la configuración y advierte sobre su obsolescencia.
-*   **🍪 Análisis Exhaustivo de Cookies (`Set-Cookie`):**
+*   **🍪 Análisis de Cookies (`Set-Cookie`):**
     *   Parsea múltiples cabeceras `Set-Cookie`.
     *   Para cada cookie, analiza los atributos:
         *   **`HttpOnly`:** Ausencia es marcada como ALTA severidad.
@@ -44,15 +44,15 @@ Esta herramienta va más allá de la simple comprobación de presencia/ausencia 
     *   Uso de Markdown para resaltar hallazgos y recomendaciones.
     *   Enlaces clickables a la documentación de MDN.
 *   **💾 Salida JSON (`--json`):**
-    *   Estructura JSON completa y organizada con todos los resultados del análisis (cabeceras, cookies, observaciones) para facilitar el procesamiento por otras herramientas.
+    *   Estructura JSON con los resultados del análisis (cabeceras, cookies, observaciones) para facilitar el procesamiento por otras herramientas.
 *   **🗣️ Modo Verboso (`-v`):**
     *   Opción para mostrar *todas* las cabeceras HTTP recibidas en la respuesta.
-*   ** robusta:** Manejo mejorado de errores de conexión, SSL, timeout y parseo.
+*   **Manejo de errores:** Manejo de errores de conexión, SSL, timeout y parseo.
 *   **Fallback:** Funciona con salida de texto básica si `rich` no está instalado.
 
 ## 🔧 Instalación
 
-Se requiere **Python 3.8+**. Se recomienda encarecidamente utilizar un entorno virtual.
+Se requiere **Python 3.8+**. Se recomienda utilizar un entorno virtual.
 
 1.  **Clona el repositorio:**
     ```bash
